@@ -744,7 +744,7 @@ def test_an_api_key_is_used_when_one_is_configured(monkeypatch):
     couple of dozen checks a day and a couple of hundred."""
     monkeypatch.setenv(ver._OPENALEX_API_KEY_ENV, "a-free-key")
     monkeypatch.setenv(CONTACT_EMAIL_ENV, "ops@example.org")
-    monkeypatch.setattr(ver.pyalex.config, "api_key", None, raising=False)
+    monkeypatch.setitem(ver.pyalex.config, "api_key", None)
 
     ver._configure_openalex()
 
@@ -756,7 +756,7 @@ def test_no_contact_address_is_sent_when_none_is_configured(monkeypatch):
     """The address reaches OpenAlex on every lookup, so a fork that has not set one must
     send nothing rather than whoever built the code — see openrefcheck.contact."""
     monkeypatch.delenv(CONTACT_EMAIL_ENV, raising=False)
-    monkeypatch.setattr(ver.pyalex.config, "email", "stale@example.org", raising=False)
+    monkeypatch.setitem(ver.pyalex.config, "email", "stale@example.org")
 
     ver._configure_openalex()
 
