@@ -175,6 +175,30 @@ def test_the_grobid_request_asks_for_raw_citations(monkeypatch, tmp_path):
     assert sent.get("includeRawCitations") == "1"
 
 
+def test_the_grobid_request_switches_off_both_consolidations(monkeypatch, tmp_path):
+    """GROBID consolidates the header by default, which sends the manuscript's header
+    metadata to Crossref. Leaving the parameter out is therefore not the same as "0"."""
+    pdf_path = tmp_path / "manuscript.pdf"
+    pdf_path.write_bytes(b"%PDF-1.4 fake")
+    sent = {}
+
+    class _Response:
+        text = '<TEI xmlns="http://www.tei-c.org/ns/1.0"></TEI>'
+
+        def raise_for_status(self):
+            return None
+
+    def _post(url, files=None, data=None, timeout=None, headers=None):
+        sent.update(data or {})
+        return _Response()
+
+    monkeypatch.setattr(grobid_client.requests, "post", _post)
+    grobid_client.call_grobid(pdf_path)
+
+    assert sent.get("consolidateHeader") == "0"
+    assert sent.get("consolidateCitations") == "0"
+
+
 def test_extract_references_via_grobid_raises_on_connection_error(monkeypatch, tmp_path):
     pdf_path = tmp_path / "manuscript.pdf"
     pdf_path.write_bytes(b"%PDF-1.4 fake")

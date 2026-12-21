@@ -98,7 +98,16 @@ def call_grobid(
             # dropped in favour of the original work's year, an author list can come back
             # empty — and a caller that only ever sees the parse cannot tell that happened.
             # See extraction/citation_matching.py's _entry_text for who needs the original.
-            data={"consolidateCitations": "0", "includeRawCitations": "1"},
+            #
+            # consolidateHeader is switched off explicitly because GROBID defaults it to 1
+            # for this endpoint, and consolidation sends the manuscript's own header
+            # metadata to Crossref or biblio-glutton. Nothing here reads
+            # the consolidated header.
+            data={
+                "consolidateHeader": "0",
+                "consolidateCitations": "0",
+                "includeRawCitations": "1",
+            },
             timeout=180,
             headers=headers,
         )
